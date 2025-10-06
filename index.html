@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing</title>
+<style>
+body {
+margin: 0;
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.pricing {
+width: 300px;
+margin: 20px;
+background-color: #fff;
+box-shadow: 0 0 10px #ccc;
+padding: 10px;
+text-align: left;
+display: flex;
+flex-direction: column;
+gap: 10px;
+border-radius: 8px;
+transform: translateY(12px) scale(0.98);
+opacity: 0;
+transition: transform 500ms cubic-bezier(.2,.8,.2,1), opacity 500ms ease, box-shadow 200ms ease;
+will-change: transform, opacity;
+}
+
+.title {
+font-size: 22px;
+font-weight: bold;
+}
+
+.price {
+font-size: 18px;
+color: green;
+}
+
+.features {
+list-style: none;
+padding-left: 0;
+display: flex;
+flex-direction: column;
+gap: 0;
+}
+
+.features li {
+padding: 4px;
+border-bottom: 1px solid #eee;
+display: flex;
+align-items: center;
+}
+
+.btn {
+background: blue;
+color: white;
+padding: 10px 20px;
+border: none;
+margin-top: 10px;
+align-self: flex-start;
+cursor: pointer;
+border-radius: 4px;
+transition: transform 150ms ease, background 200ms ease, box-shadow 200ms ease;
+}
+
+.btn:hover {
+background: darkblue;
+box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* Enter animation state */
+.pricing.is-visible {
+transform: translateY(0) scale(1);
+opacity: 1;
+}
+
+/* Hover pop */
+.pricing:hover {
+box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* Button ripple element */
+.btn {
+position: relative;
+overflow: hidden;
+}
+
+.btn .ripple {
+position: absolute;
+border-radius: 50%;
+transform: translate(-50%, -50%);
+pointer-events: none;
+width: 10px;
+height: 10px;
+background: rgba(255,255,255,0.6);
+animation: ripple 600ms ease-out forwards;
+}
+
+@keyframes ripple {
+from { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+to { opacity: 0; transform: translate(-50%, -50%) scale(25); }
+}
+
+/* Reduced motion safety */
+@media (prefers-reduced-motion: reduce) {
+* { transition: none !important; animation: none !important; }
+.pricing { transform: none !important; opacity: 1 !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="pricing">
+<h2 class="title">Basic Plan</h2>
+<p class="price">$9.99 /month</p>
+
+<ul class="features">
+<li>1 GB Storage</li>
+<li>Basic Support</li>
+<li>All Core Features</li>
+</ul>
+
+<button class="btn">Start Trial</button>
+</div>
+
+</body>
+<script>
+(function() {
+var card = document.querySelector('.pricing');
+var button = document.querySelector('.btn');
+if (!card) return;
+
+// Reveal on load
+window.requestAnimationFrame(function() {
+card.classList.add('is-visible');
+});
+
+// Subtle 3D tilt on mouse move
+var maxTilt = 6; // degrees
+function handleMove(e) {
+var rect = card.getBoundingClientRect();
+var x = e.clientX - rect.left;
+var y = e.clientY - rect.top;
+var pctX = (x / rect.width) * 2 - 1; // -1..1
+var pctY = (y / rect.height) * 2 - 1; // -1..1
+var rotateX = (-pctY * maxTilt).toFixed(2);
+var rotateY = (pctX * maxTilt).toFixed(2);
+card.style.transform = 'translateY(0) scale(1) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg)';
+}
+function resetTilt() {
+card.style.transform = '';
+window.requestAnimationFrame(function(){ card.classList.add('is-visible'); });
+}
+card.addEventListener('mouseenter', function() {
+card.style.transition = 'transform 120ms ease, opacity 500ms ease, box-shadow 200ms ease';
+});
+card.addEventListener('mousemove', handleMove);
+card.addEventListener('mouseleave', function() {
+card.style.transition = 'transform 300ms ease, opacity 500ms ease, box-shadow 200ms ease';
+resetTilt();
+});
+
+// Button ripple
+if (button) {
+button.addEventListener('click', function(e) {
+var existing = button.querySelector('.ripple');
+if (existing) existing.remove();
+var span = document.createElement('span');
+span.className = 'ripple';
+var rect = button.getBoundingClientRect();
+span.style.left = (e.clientX - rect.left) + 'px';
+span.style.top = (e.clientY - rect.top) + 'px';
+button.appendChild(span);
+span.addEventListener('animationend', function() { span.remove(); });
+});
+}
+})();
+</script>
+</html>
