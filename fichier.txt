@@ -1,0 +1,5 @@
+Fix any HTML/CSS syntax errors.
+Make it look modern, clean, and fully responsive.
+Include a hover animation for the button.
+Use best practices like semantic HTML, smooth hover effects, 
+and consistent spacing.
